@@ -1,9 +1,17 @@
-# BFRoller
+# FruitLuckSystem
 
-Standalone Blox Fruits gacha roller. No key system, no external dependencies.
+A Roblox gacha luck system for mythical fruits.
+
+## Structure
+
+- `ServerScript.lua` — Weighted random picker (server-authoritative)
+- `ClientScript.lua` — UI trigger for rolling
+
+## Setup
+
+1. Place `ServerScript.lua` in `ServerScriptService`
+2. Place `ClientScript.lua` in `StarterPlayerScripts`
 
 ## Usage
-1. Stand at Zioles (Second Sea, Cafe).
-2. Execute:
-   ```lua
-   loadstring(game:HttpGet("https://raw.githubusercontent.com/Isagisenpai888/bf-roller/refs/heads/main/BFRoller.lua"))()
+
+Press the "Roll" button to test the gacha system.
