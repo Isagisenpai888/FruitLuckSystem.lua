@@ -5,8 +5,8 @@ local CFG = {
     ScanFruits = true,
     Teleport   = true,
     RareStop   = true,
-    Webhook    = "",              -- paste Discord webhook URL here (optional)
-    Keep = {                      -- never auto-store these
+    Webhook    = "",
+    Keep = {
         "Dragon","Kitsune","Leopard","Dough","Mammoth","T-Rex","Gas","Shadow",
         "Control","Spirit","Venom","Buddha","Yeti","Gravity","Blizzard","Portal",
     },
@@ -22,9 +22,18 @@ local HttpSvc = game:GetService("HttpService")
 local SGui    = game:GetService("StarterGui")
 local LP      = Players.LocalPlayer
 local Comm    = RS:WaitForChild("Remotes"):WaitForChild("CommF_")
-local REMOTES = { "Zioles", "Cousin" }
 local running, highlights, ui = true, {}, {}
 local oldNamecall
+
+-- argument sets tried in order, most likely first
+local CANDIDATES = {
+    { "Blox Fruit Gacha", "Buy" },
+    { "Zioles", "Buy" },
+    { "Cousin", "Buy" },
+    { "Gacha", "Buy" },
+    { "BuyGacha" },
+    { "Blox Fruit Gacha" },
+}
 
 local TIERS = { "Common", "Uncommon", "Rare", "Legendary", "Mythical" }
 local COLOUR = { Mythical = 16724736, Legendary = 16753920, Rare = 3447003, Uncommon = 3066993, Common = 9807270 }
@@ -46,6 +55,13 @@ local function tierOf(f) return MAP[f] or "Common" end
 local function tierIndex(t)
     for i, v in ipairs(TIERS) do if v == t then return i end end
     return 1
+end
+
+local function isGachaCall(args)
+    local a = args[1]
+    if type(a) ~= "string" then return false end
+    local low = a:lower()
+    return low:find("gacha") ~= nil or low == "cousin" or low == "zioles"
 end
 
 local function notify(txt)
@@ -114,7 +130,7 @@ oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
     local method = getnamecallmethod()
     local args = { ... }
     local isRoll = method == "InvokeServer" and self == Comm
-        and (args[1] == "Cousin" or args[1] == "Zioles")
+        and isGachaCall(args)
         and (args[2] == "Buy" or args[2] == nil)
     if not isRoll then return oldNamecall(self, ...) end
     local ret = oldNamecall(self, ...)
@@ -123,8 +139,8 @@ oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
 end)
 
 local function tryRoll()
-    for _, name in ipairs(REMOTES) do
-        local ok, ret = pcall(function() return Comm:InvokeServer(name, "Buy") end)
+    for _, t in ipairs(CANDIDATES) do
+        local ok, ret = pcall(function() return Comm:InvokeServer(unpack(t)) end)
         if ok and ret then
             if type(ret) == "string" then
                 local low = ret:lower()
@@ -132,6 +148,7 @@ local function tryRoll()
                 if low:find("money") or low:find("beli") then return "poor" end
                 if low:find("level") then return "level" end
             end
+            print("[FSD] candidate worked: " .. table.concat(t, " / "))
             onResult(ret, "auto")
             return "ok"
         end
